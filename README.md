@@ -210,9 +210,13 @@ browser ── https ──▶ your app (Cloudflare Workers): makes a token
    | `XDG_CACHE_HOME` | `/workspace/.cache` |
    | `FLASHINFER_WORKSPACE_BASE` | `/workspace` |
    | `TRITON_CACHE_DIR` | `/workspace/.cache/triton` |
+   | `TUNNEL_TRANSPORT_PROTOCOL` | `http2` |
 
-   The last four keep the models on the volume: the first start takes ~11 minutes, later ones ~2.
-3. **Check it** once the logs say "Registered tunnel connection":
+   `HF_HOME`, `XDG_CACHE_HOME`, `FLASHINFER_WORKSPACE_BASE` and `TRITON_CACHE_DIR` keep the models on the volume: the
+   first start takes ~11 minutes, later ones ~2. `TUNNEL_TRANSPORT_PROTOCOL=http2` runs the tunnel over TCP. Its
+   default, QUIC, uses UDP, which some RunPod hosts drop now and then: the tunnel then logs "timeout: no recent
+   network activity" and cuts the call that was on it.
+3. **Check it** once the logs say "Registered tunnel connection" (with `protocol=http2`):
    `curl -s -o /dev/null -w '%{http_code}\n' https://tyger.example.com/voices`. `401` means it works (it wants a
    token); `530`: the tunnel isn't up, or its token is wrong; `502`: the tunnel can't reach port 7860.
 4. **Connect your app** ("API mode" below). On Workers, set the secret with
